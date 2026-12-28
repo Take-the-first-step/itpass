@@ -57,6 +57,7 @@ nav button{padding:10px 12px;color:var(--sub);border-bottom:3px solid transparen
 .half{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-block:22px 40px}.half .alt{font-size:18px}
 .card{background:#fff;color:#0a2540;border-radius:8px;padding:clamp(22px,5vw,40px);min-height:250px}.card h2{font-size:clamp(26px,5vw,36px);margin-block:6px 14px}.card p{font-size:17px;line-height:1.85}
 .q{font-size:20px;text-wrap:wrap;line-height:1.65;font-weight:500;margin-block:6px 18px}
+.en{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;line-height:1.5}.en b{font-weight:500}.en i{font-style:normal;font-weight:700;color:var(--pink)}.card .en{display:grid;gap:4px;margin-top:20px;padding-top:16px;border-top:1px solid #c9d8e6;font-size:16px}.card .en i{color:#c4215a}
 .o{display:grid;gap:10px}.o button{text-align:left;padding:13px 16px;border:1px solid var(--line);border-radius:6px;background:var(--up);line-height:1.55}.o button:not(:disabled):hover{border-color:var(--sky)}.o button:disabled{cursor:default;color:var(--sub)}
 .o .ok{background:var(--sky)!important;color:#0a2540!important;font-weight:700}.o .ng{background:none!important;border-color:var(--pink)!important;color:#fff!important}
 .ex{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.act{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-block:22px 40px}
@@ -83,7 +84,7 @@ details{border-top:1px solid var(--line)}summary{padding:12px 4px;cursor:pointer
 .wr{border-top:1px solid var(--line);padding-block:12px}.big{display:flex;gap:16px 44px;flex-wrap:wrap;margin-block:14px 28px}.big .num{font-size:56px}#exam{background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:16px;min-height:44px}
 footer{background:var(--deep);padding-block:24px 36px}
 </style>
-<section id="list" hidden><div class="w"><h1 style="font-size:30px">単語帳</h1><p class="sub">26テーマ・1,179語。開くと意味と要点が読めて、その範囲だけの4択もできます。</p><input id="find" type="search" aria-label="用語を探す" placeholder="用語を探す（例：RAG、WBS）"><div id="lb"></div></div></section>
+<section id="list" hidden><div class="w"><h1 style="font-size:30px">単語帳</h1><p class="sub">26テーマ・1,179語。開くと意味と要点、略語のもとの英語が読めて、その範囲だけの4択もできます。</p><input id="find" type="search" aria-label="用語を探す" placeholder="用語を探す（例：RAG、WBS）"><div id="lb"></div></div></section>
 <section id="log" hidden><div class="w"><h1 style="font-size:30px">記録</h1><div class="big" id="sum"></div><h2 style="font-size:20px">この5週間</h2><div class="cal" id="cal"></div>
 <h2 style="font-size:20px"><label for="exam">受験予定日</label></h2><p style="margin-block:8px 32px"><input type="date" id="exam"></p>
 <h2 style="font-size:20px">まだ苦手な問題</h2><div id="weak"></div>
@@ -1527,6 +1528,280 @@ const X={
 29:"個人情報,個人データ,保有個人データ,特定個人情報,個人関連情報|匿名加工情報,k-匿名化,差分プライバシー|忘れられる権利,開示請求|プライバシー権,肖像権|個人情報保護法,OECD8原則|PIA,プライバシーバイデザイン|第三者提供,外国にある第三者への提供,共同利用|データマスキング,トークナイゼーション,仮名加工情報|クッキー,Cookie同意バナー|オプトイン,Cookie同意バナー|マイナンバー,個人識別符号",
 30:"不正アクセス禁止法,不正アクセス行為,フィッシング行為の禁止|特定電子メール法,オプトイン規制,送信者の表示義務|サイバーセキュリティ基本法,サイバーセキュリティ戦略|サイバー対処能力強化法,能動的サイバー防御|情報流通プラットフォーム対処法,発信者情報開示請求|識別符号の不正取得,識別符号の不正保管|アクセス制御機能,識別符号|CVE,CVSS,JVN|電磁的記録不正作出罪,支払用カード電磁的記録不正作出罪,電子計算機使用詐欺罪|サイバーセキュリティ経営ガイドライン,中小企業の情報セキュリティ対策ガイドライン|IPA,JPCERT/CC,国家サイバー統括室"};
 const clash=(l,a,b)=>X[l.n].split("|").some(g=>{const s=g.split(",");return s.includes(l.w[a][0])&&s.includes(l.w[b][0])});
+// 略語のもとの英語。大文字が略語に使われる文字。「英語:意味」を;で区切る
+const EN=Object.fromEntries(`DX=Digital:デジタルの;transformation (X):変革（trans を X と略す習慣から）
+PoC=Proof:証明;of:〜の;Concept:概念、考え
+MVP=Minimum:最小限の;Viable:実際に使える;Product:製品
+SDGs=Sustainable:持続可能な;Development:開発;Goals:目標
+AX=AI:人工知能;transformation (X):変革
+ESG投資=Environment:環境;Social:社会;Governance:企業統治
+CX=Customer:顧客;eXperience:体験
+GX=Green:環境に優しい;transformation (X):変革
+VUCA=Volatility:変動性;Uncertainty:不確実性;Complexity:複雑性;Ambiguity:あいまいさ
+MOT=Management:管理、経営;Of:〜の;Technology:技術
+PoV=Proof:証明;of:〜の;Value:価値
+SWOT分析=Strengths:強み;Weaknesses:弱み;Opportunities:機会;Threats:脅威
+KGI=Key:重要な;Goal:目標;Indicator:指標
+KPI=Key:重要な;Performance:実績;Indicator:指標
+M&A=Mergers:合併;and:と;Acquisitions:買収
+RFP=Request:依頼;For:〜を求める;Proposal:提案
+RFI=Request:依頼;For:〜を求める;Information:情報
+RFQ=Request:依頼;For:〜を求める;Quotation:見積り
+MVV=Mission:使命;Vision:将来像;Values:価値観
+VRIO分析=Value:経済的価値;Rarity:希少性;Imitability:まねのしやすさ;Organization:組織
+PPM=Product:製品;Portfolio:組合せの一覧;Management:管理
+CSF=Critical:決定的に重要な;Success:成功;Factor:要因
+EA=Enterprise:企業、組織全体;Architecture:構造、設計
+SoE=Systems:システム;of:〜の;Engagement:つながり
+SoR=Systems:システム;of:〜の;Record:記録
+SoI=Systems:システム;of:〜の;Insight:洞察、気付き
+TOB=Take-Over:経営権の取得;Bid:買付けの申込み
+マネジメントバイアウト=Management:経営陣;Buy-Out:買い取り（略語は MBO）
+OEM=Original:元の;Equipment:機器;Manufacturer:製造者
+TCO=Total:全体の;Cost:費用;of:〜の;Ownership:所有
+3C分析=Customer:顧客;Competitor:競合;Company:自社
+PEST分析=Politics:政治;Economy:経済;Society:社会;Technology:技術
+RFM分析=Recency:最近さ;Frequency:頻度;Monetary:金額の
+STP分析=Segmentation:細分化;Targeting:狙いを決めること;Positioning:位置付け
+4P=Product:製品;Price:価格;Place:流通、売る場所;Promotion:販売促進
+4C=Customer value:顧客価値;Cost:費用;Convenience:利便性;Communication:対話
+BPR=Business:業務;Process:過程、流れ;Reengineering:設計し直すこと
+BPM=Business:業務;Process:過程、流れ;Management:管理
+BPO=Business:業務;Process:過程、流れ;Outsourcing:外部への委託
+BPMN=Business:業務;Process:過程、流れ;Model:モデル;and:と;Notation:表記法
+RPA=Robotic:ロボットによる;Process:業務の過程;Automation:自動化
+SEO=Search:検索;Engine:エンジン、仕組み;Optimization:最適化
+B to C=Business:企業;to:〜から〜へ;Consumer:消費者
+B to B=Business:企業;to:〜から〜へ;Business:企業
+C to C=Consumer:消費者;to:〜から〜へ;Consumer:消費者
+O2O=Online:ネット上;to (2):〜から〜へ;Offline:現実の店舗など
+DFD=Data:データ;Flow:流れ;Diagram:図
+LTV=Life:生涯;Time:期間（lifetime で「生涯」）;Value:価値
+UGC=User:利用者;Generated:つくられた;Content:内容、作品
+SLA=Service:サービス;Level:水準;Agreement:合意
+SLM=Service:サービス;Level:水準;Management:管理
+SLO=Service:サービス;Level:水準;Objective:目標
+FAQ=Frequently:頻繁に;Asked:尋ねられる;Questions:質問
+ITIL=Information:情報;Technology:技術;Infrastructure:基盤;Library:書庫、文書の集まり
+SPOC=Single:単一の;Point:点;Of:〜の;Contact:連絡
+MTBF=Mean:平均の;Time:時間;Between:〜の間;Failures:故障
+MTTR=Mean:平均の;Time:時間;To:〜までの;Repair:修理
+UPS=Uninterruptible:途切れない;Power:電力;Supply:供給
+WBS=Work:作業;Breakdown:分解;Structure:構造
+WBS辞書=Work:作業;Breakdown:分解;Structure:構造
+PMO=Project:プロジェクト;Management:管理;Office:事務局、部署
+PMBOK=Project:プロジェクト;Management:管理;Body:体系;Of:〜の;Knowledge:知識
+QCD=Quality:品質;Cost:費用;Delivery:納期、引渡し
+UX=User:利用者;eXperience:体験
+CXデザイン=Customer:顧客;eXperience:体験
+KPT=Keep:続ける;Problem:問題;Try:試す
+XP=eXtreme:極端な、徹底した;Programming:プログラミング
+DevOps=Development:開発;Operations:運用
+DIKWモデル=Data:データ;Information:情報;Knowledge:知識;Wisdom:知恵
+CDO=Chief:最高位の;Data / Digital:データ、またはデジタル;Officer:責任者
+ETL=Extract:取り出す;Transform:変換する;Load:読み込ませる
+BIツール=Business:事業;Intelligence:情報を集めて分析すること
+生成AI=Generative:生み出す;Artificial:人工の;Intelligence:知能
+識別AI=Discriminative:見分ける;Artificial:人工の;Intelligence:知能
+RAG=Retrieval:検索、取り出し;Augmented:拡張された;Generation:生成
+MCP=Model:モデル;Context:文脈;Protocol:規約
+Chain-of-Thought=Chain:鎖、連なり;of:〜の;Thought:思考
+PDCA=Plan:計画;Do:実行;Check:評価;Act:改善
+OODAループ=Observe:観察する;Orient:状況を判断する;Decide:決める;Act:行動する
+CSR=Corporate:企業の;Social:社会的な;Responsibility:責任
+CEO=Chief:最高位の;Executive:経営の;Officer:責任者
+CIO=Chief:最高位の;Information:情報;Officer:責任者
+CFO=Chief:最高位の;Financial:財務の;Officer:責任者
+CTO=Chief:最高位の;Technology:技術;Officer:責任者
+CISO=Chief:最高位の;Information:情報;Security:安全;Officer:責任者
+OJT=On:〜の最中に;the Job:仕事;Training:訓練
+Off-JT=Off:〜を離れて;the Job:仕事;Training:訓練
+ROE=Return:利益;On:〜に対する;Equity:自己資本
+ROA=Return:利益;On:〜に対する;Assets:資産
+ROI=Return:利益;On:〜に対する;Investment:投資
+IPO=Initial:最初の;Public:公開の;Offering:売出し
+IR=Investor:投資家;Relations:関係
+HRテック=Human:人の;Resources:資源（合わせて人材、人事）;Technology:技術
+J-SOX=Japan:日本;SOX:米国の法律の名前。提案した Sarbanes と Oxley の2人の議員から
+BCP=Business:事業;Continuity:継続;Plan:計画
+BCM=Business:事業;Continuity:継続;Management:管理
+ERP=Enterprise:企業;Resource:資源;Planning:計画
+CRM=Customer:顧客;Relationship:関係;Management:管理
+SCM=Supply:供給;Chain:連なり;Management:管理
+VCM=Value:価値;Chain:連なり;Management:管理
+HCM=Human:人の;Capital:資本;Management:管理
+POSシステム=Point:時点;Of:〜の;Sale:販売
+EDI=Electronic:電子的な;Data:データ;Interchange:交換
+CMS=Content:内容;Management:管理;System:システム
+MES=Manufacturing:製造;Execution:実行;System:システム
+MRP=Material:資材;Requirements:必要な量;Planning:計画
+CAD=Computer:コンピュータ;Aided:支援された;Design:設計
+CAM=Computer:コンピュータ;Aided:支援された;Manufacturing:製造
+FA=Factory:工場;Automation:自動化
+FMS=Flexible:柔軟な;Manufacturing:製造;System:システム
+NFT=Non-Fungible:代替できない;Token:証票
+e-Tax=electronic (e):電子的な;Tax:税金
+e-Gov=electronic (e):電子的な;Government (Gov):政府
+SFA=Sales:販売、営業;Force:担当の人員;Automation:自動化
+CDN=Content:内容;Delivery:配信;Network:ネットワーク
+Jアラート=Japan:日本;Alert:警報
+GNSS=Global:全地球の;Navigation:航行、測位;Satellite:人工衛星;System:システム
+GIS=Geographic:地理の;Information:情報;System:システム
+ETC=Electronic:電子的な;Toll:通行料;Collection:徴収
+QRコード決済=Quick:素早い;Response:反応
+QRコード=Quick:素早い;Response:反応
+非接触IC決済=Integrated:集積された;Circuit:回路
+eKYC=electronic (e):電子的な;Know:知る;Your:あなたの;Customer:顧客
+IoT=Internet:インターネット;of:〜の;Things:物
+CPU=Central:中央の;Processing:処理;Unit:装置
+GPU=Graphics:画像;Processing:処理;Unit:装置
+GPGPU=General-Purpose:汎用の;computing on:〜での計算;Graphics:画像;Processing:処理;Units:装置
+RAM=Random:順番によらない;Access:読み書き;Memory:記憶
+ROM=Read:読む;Only:〜だけ;Memory:記憶
+DRAM=Dynamic:動的な;Random:順番によらない;Access:読み書き;Memory:記憶
+SRAM=Static:静的な;Random:順番によらない;Access:読み書き;Memory:記憶
+RAID=Redundant:予備のある;Arrays:並べたもの;of:〜の;Independent:独立した（もとは Inexpensive：安価な）;Disks:ディスク
+SSD=Solid:固体の;State:状態（solid state で「半導体を使った」）;Drive:駆動装置
+CPS=Cyber:仮想空間の;Physical:現実の;System:システム
+MaaS=Mobility:移動;as:〜として;a Service:サービス
+USB=Universal:汎用の;Serial:直列の;Bus:データの通り道
+HDMI=High:高い;Definition:精細さ;Multimedia:映像や音声;Interface:接続部分
+NFC=Near:近い;Field:範囲;Communication:通信
+OCR=Optical:光学的な;Character:文字;Recognition:認識
+有機ELディスプレイ=Electro:電気の;Luminescence:発光
+3Dプリンター=3 Dimensional:3次元の
+OS=Operating:操作、運用;System:システム
+OSS=Open:公開された;Source:ソースコード;Software:ソフトウェア
+RASIS=Reliability:信頼性;Availability:可用性;Serviceability:保守性;Integrity:保全性;Security:機密性
+SaaS=Software:ソフトウェア;as:〜として;a Service:サービス
+PaaS=Platform:土台;as:〜として;a Service:サービス
+IaaS=Infrastructure:基盤;as:〜として;a Service:サービス
+DaaS=Desktop:デスクトップ;as:〜として;a Service:サービス
+VDI=Virtual:仮想の;Desktop:デスクトップ;Infrastructure:基盤
+IPアドレス=Internet:インターネット;Protocol:規約
+グローバルIPアドレス=Internet:インターネット;Protocol:規約
+プライベートIPアドレス=Internet:インターネット;Protocol:規約
+IPv4=Internet:インターネット;Protocol:規約;version 4:第4版
+IPv6=Internet:インターネット;Protocol:規約;version 6:第6版
+DNS=Domain:領域;Name:名前;System:仕組み
+DHCP=Dynamic:動的な;Host:機器;Configuration:設定;Protocol:規約
+NAT=Network:ネットワーク;Address:アドレス;Translation:変換
+HTTP=HyperText:リンクをもつ文書;Transfer:転送;Protocol:規約
+HTTPS=HyperText:リンクをもつ文書;Transfer:転送;Protocol:規約;Secure:安全な
+SMTP=Simple:簡単な;Mail:メール;Transfer:転送;Protocol:規約
+FTP=File:ファイル;Transfer:転送;Protocol:規約
+IMAP=Internet:インターネット;Message:メッセージ;Access:読み書き;Protocol:規約
+POP3=Post:郵便;Office:局;Protocol:規約;version 3:第3版
+NTP=Network:ネットワーク;Time:時刻;Protocol:規約
+TCP=Transmission:伝送;Control:制御;Protocol:規約
+UDP=User:利用者;Datagram:データのまとまり;Protocol:規約
+MIME=Multipurpose:多目的の;Internet:インターネット;Mail:メール;Extensions:拡張
+LPWA=Low:低い;Power:電力;Wide:広い;Area:範囲
+LAN=Local:限られた場所の;Area:範囲;Network:ネットワーク
+WAN=Wide:広い;Area:範囲;Network:ネットワーク
+VLAN=Virtual:仮想の;Local:限られた場所の;Area:範囲;Network:ネットワーク
+ISP=Internet:インターネット;Service:サービス;Provider:提供者
+MACアドレス=Media:媒体;Access:接続;Control:制御
+MACアドレスフィルタリング=Media:媒体;Access:接続;Control:制御
+ESSID=Extended:拡張された;Service:サービス;Set:集まり;IDentifier:識別するもの
+5G=5th:5番目の;Generation:世代
+ローカル5G=5th:5番目の;Generation:世代
+URL=Uniform:統一された;Resource:資源;Locator:場所を示すもの
+RSS=Really:とても;Simple:簡単な;Syndication:配信
+bps=bits:ビット（情報の最小の単位）;per:〜当たり;second:秒
+FTTH=Fiber:光ファイバー;To:〜まで;The Home:家庭
+LTE=Long:長い;Term:期間;Evolution:進化
+MNP=Mobile:携帯電話;Number:番号;Portability:持ち運べること
+MVNO=Mobile:移動通信の;Virtual:仮想の;Network:通信網;Operator:事業者
+SMS=Short:短い;Message:メッセージ;Service:サービス
+SIMカード=Subscriber:契約者;Identity:識別の情報;Module:部品
+eSIM=embedded (e):組み込まれた;Subscriber:契約者;Identity:識別の情報;Module:部品
+IMEI=International:国際的な;Mobile:携帯の;Equipment:機器;Identity:識別の情報
+DBMS=DataBase:データベース;Management:管理;System:システム
+SQL=Structured:構造化された;Query:問合せ;Language:言語
+NoSQL=Not:〜でない;only:〜だけ;SQL:データベースの言語（合わせて「SQLだけではない」）
+SQLインジェクション=Structured:構造化された;Query:問合せ;Language:言語;injection:注入
+E-R図=Entity:実体;Relationship:関連
+ACID特性=Atomicity:原子性;Consistency:一貫性;Isolation:独立性;Durability:耐久性
+LLM=Large:大規模な;Language:言語;Model:モデル
+RLHF=Reinforcement:強化;Learning:学習;from:〜からの;Human:人の;Feedback:評価、反応
+UI=User:利用者;Interface:接する部分
+VUI=Voice:声;User:利用者;Interface:接する部分
+GUI=Graphical:図を使った;User:利用者;Interface:接する部分
+RGB=Red:赤;Green:緑;Blue:青
+CMYK=Cyan:水色に近い青;Magenta:赤紫;Yellow:黄;Key plate:基準の版（黒）
+AR=Augmented:拡張された;Reality:現実
+VR=Virtual:仮想の;Reality:現実
+MR=Mixed:混ざった;Reality:現実
+XR=eXtended:広げられた;Reality:現実
+JPEG=Joint:合同の;Photographic:写真の;Experts:専門家;Group:集まり
+MPEG=Moving:動く;Picture:画像;Experts:専門家;Group:集まり
+MP3=MPEG:動画や音声の規格;Audio:音声;Layer 3:第3層
+PNG=Portable:持ち運べる;Network:ネットワーク;Graphics:画像
+GIF=Graphics:画像;Interchange:交換;Format:形式
+BMP=BitMaP:点の集まりで表した画像
+WAV=WAVeform:波形
+MIDI=Musical:音楽の;Instrument:楽器;Digital:デジタルの;Interface:接続部分
+dpi=dots:点;per:〜当たり;inch:インチ
+ppi=pixels:画素;per:〜当たり;inch:インチ
+CSS=Cascading:段階的に引き継ぐ;Style:見た目;Sheets:シート
+HTML=HyperText:リンクをもつ文書;Markup:目印を付ける;Language:言語
+HTMLメール=HyperText:リンクをもつ文書;Markup:目印を付ける;Language:言語
+CG=Computer:コンピュータ;Graphics:画像
+DRM=Digital:デジタルの;Rights:権利;Management:管理
+LATCHの法則=Location:場所;Alphabet:アルファベット;Time:時間;Category:分類;Hierarchy:階層
+DoS攻撃=Denial:拒否;of:〜の;Service:サービス
+DDoS攻撃=Distributed:分散した;Denial:拒否;of:〜の;Service:サービス
+C&Cサーバ=Command:命令;and:と;Control:制御
+シャドーIT=Shadow:影、隠れた;Information:情報;Technology:技術
+DNSキャッシュポイズニング=Domain:領域;Name:名前;System:仕組み;cache:一時的な保存;poisoning:毒を入れること
+IPスプーフィング=Internet:インターネット;Protocol:規約;spoofing:なりすまし
+CSIRT=Computer:コンピュータ;Security:安全;Incident:事故;Response:対応;Team:チーム
+ISMS=Information:情報;Security:安全;Management:管理;System:仕組み
+ISMS適合性評価制度=Information:情報;Security:安全;Management:管理;System:仕組み
+SOC=Security:安全;Operation:運用;Center:拠点
+ISMAP=Information system:情報システム;Security:安全;Management:管理;and:と;Assessment:評価;Program:制度
+PCI DSS=Payment:支払;Card:カード;Industry:業界;Data:データ;Security:安全;Standard:基準
+ISO/IEC 27001=International Organization for Standardization (ISO):国際標準化機構;International Electrotechnical Commission (IEC):国際電気標準会議
+SBOM=Software:ソフトウェア;Bill:明細書;Of:〜の;Materials:材料
+need-to-knowの原則=need:必要がある;to know:知る
+VPN=Virtual:仮想の;Private:専用の;Network:ネットワーク
+EDR=Endpoint:端末;Detection:検知;and:と;Response:対応
+WAF=Web:Web;Application:アプリ;Firewall:防火壁
+IDS=Intrusion:侵入;Detection:検知;System:システム
+IPS=Intrusion:侵入;Prevention:防止;System:システム
+DMZ=DeMilitarized:非武装の;Zone:地帯
+MDM=Mobile:携帯の;Device:機器;Management:管理
+AES=Advanced:高度な;Encryption:暗号化;Standard:標準
+RSA=Rivest, Shamir, Adleman:考案した3人の名前
+PKI=Public:公開された;Key:鍵;Infrastructure:基盤
+CRL=Certificate:証明書;Revocation:失効;List:一覧
+SSL/TLS=Secure Sockets Layer (SSL):安全な通信の層;Transport Layer Security (TLS):伝送の層の安全
+WPA3=Wi-Fi:無線LANの規格の名前;Protected:保護された;Access:接続;3:第3版
+CAPTCHA=Completely:完全に;Automated:自動化された;Public:公開の;Turing test:機械か人かを見分けるテスト;to tell:見分けるための;Computers:コンピュータ;and:と;Humans Apart:人（tell apart で「見分ける」）
+SIEM=Security:安全;Information:情報;and:と;Event:出来事;Management:管理
+SDP=Software:ソフトウェア;Defined:定義された;Perimeter:境界
+SASE=Secure:安全な;Access:接続;Service:サービス;Edge:端、境目
+CASB=Cloud:クラウド;Access:接続;Security:安全;Broker:仲介者
+DLP=Data:データ;Loss:損失;Prevention:防止
+TPM=Trusted:信頼された;Platform:土台;Module:部品
+説明可能なAI=eXplainable (X):説明できる;Artificial:人工の;Intelligence:知能
+NDA=Non-Disclosure:開示しないこと;Agreement:合意、契約
+PL法=Product:製品;Liability:責任
+CAL=Client:利用する側;Access:接続;License:使用の許可
+GPL=General:一般の;Public:公衆の;License:使用の許可
+GX推進法=Green:環境に優しい;transformation (X):変革
+ISO=International:国際的な;Organization:組織;for Standardization:標準化のための（名前の ISO は、ギリシャ語の isos「等しい」にちなむ）
+JIS=Japanese:日本の;Industrial:産業の;Standards:規格
+JANコード=Japanese:日本の;Article:商品;Number:番号
+GDPR=General:一般の;Data:データ;Protection:保護;Regulation:規則
+OECD8原則=Organisation:機構;for Economic:経済の;Co-operation:協力;and:と;Development:開発
+PIA=Privacy:私生活、個人の情報;Impact:影響;Assessment:評価
+IPA=Information-technology:情報技術;Promotion:推進;Agency:機関
+JPCERT/CC=JaPan:日本;Computer:コンピュータ;Emergency:緊急;Response:対応;Team:チーム;Coordination:調整;Center:拠点
+CVE=Common:共通の;Vulnerabilities:脆弱性;and:と;Exposures:さらされた状態
+CVSS=Common:共通の;Vulnerability:脆弱性;Scoring:点数付け;System:仕組み
+JVN=Japan:日本;Vulnerability:脆弱性;Notes:覚え書き`.split("\n").map(x=>{const i=x.indexOf("=");return[x.slice(0,i),x.slice(i+1).split(";").map(y=>{const j=y.lastIndexOf(":");return[y.slice(0,j),y.slice(j+1)]})]}));
 // テスト用の問題（3級〜1級）。[分野, 問題, 正解, 誤答, 誤答, 誤答, 解説]
 const T={
 3:[
@@ -1674,28 +1949,30 @@ function fields(){return F.map((f,i)=>{let a=0,n=0;L.filter(l=>l.f===i).forEach(
 function home(){const x=S.x[0],r=isD(x)?Math.round((pd(x)-pd(ds()))/864e5):null;$("plan").textContent=(r!==null&&r>=0?`試験まであと${r}日。`:"")+"どれも1日分は約10分です。";const dn=(S.d[ds()]||[])[4]|0;
  $("lv").innerHTML=[1,2,3].map(v=>{const c=LV[v],n=POOL[v].filter(k=>S.q[k]).length;return `<button data-lv="${v}"><strong>${c[0]}</strong><span>${c[1]}</span><em><b>${D[v]?`続きから（${D[v].i}/${D[v].q.length}）`:dn&1<<v?"今日の分は完了・もう1回分":`1日${c[2]}${c[3]}`}</b><br>これまで ${n}/${POOL[v].length}${c[3]}</em></button>`}).join("");
  $("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>start(+b.dataset.lv));$("fields").innerHTML=fields()}
+// 略語のもとの英語と、単語ごとの意味。略語に使われる大文字を強調する
+const en=t=>EN[t]?`<ul class="en" aria-label="もとの英語">${EN[t].map(([a,b])=>`<li><b lang="en">${a.replace(/[A-Z]+/g,"<i>$&</i>")}</b> ${b}</li>`).join("")}</ul>`:"";
 const shuf=o=>{for(let i=o.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
-const qa=(k,c)=>{const{l,w,q,v}=Q[k];if(v===3)return q;return[`「${w[0]}」の意味はどれか。`,w[1],...c.d.map(j=>l.w[j][1]),"ほかの選択肢："+c.d.map(j=>`<br>${l.w[j][0]} … ${l.w[j][1]}`).join("")]};
+const qa=(k,c)=>{const{l,w,q,v}=Q[k];if(v===3)return q;return[`「${w[0]}」の意味はどれか。`,w[1],...c.d.map(j=>l.w[j][1]),en(w[0])+"ほかの選択肢："+c.d.map(j=>`<br>${l.w[j][0]} … ${l.w[j][1]}`).join("")]};
 function step(){const s=A;if(s.i>=s.q.length)return fin();const k=s.q[s.i],{l,w,v}=Q[k];if(!s.cur||s.cur.k!==k){const i=+k.split(":")[2];s.cur={k,o:shuf([1,2,3,4]),p:0,d:v===2?shuf(l.w.map((_,j)=>j).filter(j=>j!==i&&!clash(l,i,j))).slice(0,3):[]}}
  tick(0);$("pl").textContent=s.lv?LV[s.lv][0]:"練習";
- if(v===1){const nw=!S.q[k]||s.cur.p;$("body").innerHTML=`<div class="card"><span class="s">${l.t}</span><h2>${w[0]}</h2>${nw?`<p>${w[1]}</p>`:""}</div>`+(nw?`<div class="half"><button class="alt" id="no">もう一度</button><button class="go" id="nx">覚えた</button></div>`:`<div class="act"><button class="go" id="nx">意味を見る</button></div>`);
+ if(v===1){const nw=!S.q[k]||s.cur.p;$("body").innerHTML=`<div class="card"><span class="s">${l.t}</span><h2>${w[0]}</h2>${nw?`<p>${w[1]}</p>${en(w[0])}`:""}</div>`+(nw?`<div class="half"><button class="alt" id="no">もう一度</button><button class="go" id="nx">覚えた</button></div>`:`<div class="act"><button class="go" id="nx">意味を見る</button></div>`);
   if(nw){$("no").onclick=()=>{mark(0);go()};$("nx").onclick=()=>{mark(1);go()}}else $("nx").onclick=()=>{s.cur.p=1;step()};$("nx").focus({preventScroll:true})}
  else{const q=qa(k,s.cur);$("body").innerHTML=`<p class="sub s">${l.t}</p><h2 class="q">${rich(q[0])}</h2><div class="o">${s.cur.o.map((n,i)=>`<button data-n="${n}">${"アイウエ"[i]}　${q[n]}</button>`).join("")}</div><div id="ex" aria-live="polite"></div>`;
   $("body").querySelectorAll(".o button").forEach(b=>b.onclick=()=>answer(+b.dataset.n));if(s.cur.p)reveal()}
  scrollTo(0,0)}
 const go=()=>{A.i++;A.cur=null;save();step()};
 function answer(n){if(A.cur.p)return;A.cur.p=n;mark(n===1);save();reveal()}
-function mark(ok){const s=A,k=s.cur.k,o=S.q[k],t=today();w=Q[k].v===1?0:1;s.n++;t[1]+=w;if(ok){s.ok++;t[2]+=w}
+function mark(ok){const s=A,k=s.cur.k,o=S.q[k],t=today(),w=Q[k].v===1?0:1;s.n++;t[1]+=w;if(ok){s.ok++;t[2]+=w}
  const T=ds();if(!ok){S.q[k]=[0,add(T,1),Date.now(),o?o[3]:0,(o?o[4]:0)+1];if(!s.miss.includes(k)){s.miss.push(k);s.q.splice(Math.min(s.q.length,s.i+4),0,k)}}
  else{const b=o?o[0]:0,up=!o||o[1]<=T,nb=up?Math.min(5,b+1):b;S.q[k]=[nb,up?add(T,IV[nb-1]):o[1],Date.now(),(o?o[3]:0)+1,o?o[4]:0]}
 }
 function reveal(){const s=A,c=s.cur,q=qa(c.k,c);$("body").querySelectorAll(".o button").forEach(b=>{b.disabled=true;const n=+b.dataset.n;if(n===1){b.className="ok";b.append("（正解）")}else if(n===c.p){b.className="ng";b.append("（選んだ答え）")}});
- $("ex").innerHTML=`<div class="ex"><h3>${c.p===1?"正解":"不正解"}</h3><p>${rich(q[5])}</p></div><div class="act"><button class="go" id="nx">次へ</button></div>`;$("nx").onclick=go;$("nx").focus({preventScroll:true});$("nx").scrollIntoView({block:"nearest"})}
+ $("ex").innerHTML=`<div class="ex"><h3>${c.p===1?"正解":"不正解"}</h3><div>${rich(q[5])}</div></div><div class="act"><button class="go" id="nx">次へ</button></div>`;$("nx").onclick=go;$("nx").focus({preventScroll:true});$("nx").scrollIntoView({block:"nearest"})}
 function fin(){const s=A,day=isDay(s),w=s.lv===1;if(day){const t=today();t[3]=1;t[4]=(t[4]|0)|1<<s.lv;delete D[s.lv]}save();$("et").textContent=day?"今日の一歩、完了です":"練習は終わりです";$("ep").textContent=w?`${s.n-s.miss.length}語を見て、${s.miss.length?s.miss.length+"語が「もう一度」でした":"全部覚えました"}。`:`${s.n}問に答えて、${s.ok}問正解しました。`;
  $("en").textContent=s.miss.length?(w?"もう一度の単語は、明日また出ます。":"まちがえた問題は、明日また出ます。"):"";$("miss").innerHTML=s.miss.map(wrong).join("");A=null;show("end");$("home").focus({preventScroll:true})}
 const wrong=k=>{const{w,q}=Q[k];return `<div class="wr"><p>${w?w[0]:rich(q[0])}</p><p style="color:var(--sky);font-weight:700">${w?w[1]:q[1]}</p></div>`};
-function list(){const v=$("find").value.trim().toLowerCase(),dl=a=>`<dl>${a.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl>`;
- if(v){const r=L.flatMap(l=>[...l.w,...l.c].filter(w=>(w[0]+w[1]).toLowerCase().includes(v)));$("lb").innerHTML=`<div style="margin-top:20px">${r.length?dl(r):'<p class="sub">見つかりませんでした。別の言い方で探してみてください。</p>'}</div>`;return}
+function list(){const v=$("find").value.trim().toLowerCase(),dl=a=>`<dl>${a.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}${en(w[0])}</dd>`).join("")}</dl>`;
+ if(v){const r=L.flatMap(l=>[...l.w,...l.c].filter(w=>(w[0]+w[1]+(EN[w[0]]||[]).map(p=>p[0]).join(" ")).toLowerCase().includes(v)));$("lb").innerHTML=`<div style="margin-top:20px">${r.length?dl(r):'<p class="sub">見つかりませんでした。別の言い方で探してみてください。</p>'}</div>`;return}
  $("lb").innerHTML=F.map((f,i)=>`<h2>${f}</h2>`+L.filter(l=>l.f===i).map(l=>{const n=l.w.filter((_,j)=>S.q["w:"+l.n+":"+j]||S.q["m:"+l.n+":"+j]).length;return `<details><summary>${l.t}<span>${n}/${l.w.length}語</span></summary><div>${dl(l.w)}<h3 style="font-size:16px;margin:18px 0 8px">要点</h3>${dl(l.c)}<button class="alt" data-l="${l.n}">この範囲から20問を4択で練習</button></div></details>`}).join("")).join("");
  $("lb").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>free(shuf(LN[b.dataset.l].w.map((_,i)=>"m:"+b.dataset.l+":"+i)).slice(0,20)))}
 function log(){const T=ds();let n=0,ok=0,k=0;for(const d in S.d){n+=S.d[d][1];ok+=S.d[d][2]}let c=S.d[T]?.[3]?T:add(T,-1);while(S.d[c]?.[3]){k++;c=add(c,-1)}
@@ -1715,7 +1992,7 @@ function makeE(g){const q=[],used=new Set(load(K+"-u"+g)||[]),take=(a,n)=>{const
   else x.d=shuf(l.w.map((_,j)=>j).filter(j=>j!==x.j&&!clash(l,x.j,j))).slice(0,3).map(j=>[x.n,j])}});
  return{g,q,i:0,end:Date.now()+GR[g][1]*6e4,t0:Date.now()}}
 // [分野,問題,正解,誤答×3,解説]
-const xq=(g,x)=>{if(g<4)return T[g][x.j];const l=LN[x.n],w=l.w[x.j],d=x.d.map(([n,j])=>LN[n].w[j]),ex=`${w[0]}：${w[1]}<br>`+d.map(v=>`<br>${v[0]} … ${v[1]}`).join("");return g===5?[l.f,`「${w[0]}」の意味として適切なものはどれか。`,w[1],...d.map(v=>v[1]),ex]:[l.f,`次の説明に当てはまる用語はどれか。<br>「${w[1]}」`,w[0],...d.map(v=>v[0]),ex]};
+const xq=(g,x)=>{if(g<4)return T[g][x.j];const l=LN[x.n],w=l.w[x.j],d=x.d.map(([n,j])=>LN[n].w[j]),ex=`${w[0]}：${w[1]}<br>${en(w[0])}`+d.map(v=>`<br>${v[0]} … ${v[1]}`).join("");return g===5?[l.f,`「${w[0]}」の意味として適切なものはどれか。`,w[1],...d.map(v=>v[1]),ex]:[l.f,`次の説明に当てはまる用語はどれか。<br>「${w[1]}」`,w[0],...d.map(v=>v[0]),ex]};
 function tests(){if(E&&E.end<=Date.now())return grade();const C=[["#12365a","#fff"],["#1f5f93","#fff"],["#8fd3ff","#0a2540"],["#fff","#0a2540"],["#ff5c8a","#2a0412"]];
  $("gr").innerHTML=[5,4,3,2,1].map((g,i)=>{const G=GR[g],v=S.t[g],go=E&&E.g===g;return `<button data-g="${g}" style="--c:${C[i][0]};--k:${C[i][1]};--s:${i*28}px"><strong>${g}級</strong><span>${G[0]}<br><em>20問・${G[1]}分・${G[2]}問以上の正解で合格</em></span><b>${go?"続きから":v?(v[2]?"合格":"未合格")+`<br>最高${v[0]}問`:""}</b></button>`}).join("");
  $("gr").querySelectorAll("button").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(E&&E.g!==g&&!b.dataset.c){b.dataset.c=1;b.querySelector("em").textContent=`受験中の${E.g}級をやめて始めるときは、もう一度押してください`;return}if(!E||E.g!==g){E=makeE(g);saveE()}A=null;show("exam-v");ask()})}
@@ -1731,7 +2008,7 @@ function grade(){const e=E,G=GR[e.g],ok=e.q.filter(x=>x.p===1).length,pass=ok>=G
  S.t[e.g]=[Math.max(old[0],ok),old[1]+1,old[2]||(pass?T0:"")];const d=S.d[T0]||(S.d[T0]=[0,0,0,0,0]);d[0]+=Math.min(GR[e.g][1]*60,Math.max(0,(Math.min(Date.now(),e.end)-e.t0)/1e3)||0);d[1]+=e.q.filter(x=>x.p).length;d[2]+=ok;
  if(e.g>3)e.q.forEach(x=>{if(x.p!==1){const k="m:"+x.n+":"+x.j,o=S.q[k];S.q[k]=[0,add(T0,1),Date.now(),o?o[3]:0,(o?o[4]:0)+1]}});
  E=null;saveE();save();show("res");const by=F.map((f,i)=>{const a=e.q.filter(x=>xq(e.g,x)[0]===i),n=a.filter(x=>x.p===1).length;return `<div class="f"><span>${f}</span><u><i style="width:${n/a.length*100}%"></i></u><span class="sub s">${n}/${a.length}問</span></div>`}).join("");
- const rv=e.q.map((x,i)=>{if(x.p===1)return"";const q=xq(e.g,x);return `<div class="rv"><p class="sub s">${i+1}問目　${F[q[0]]}</p><h3>${rich(q[1])}</h3><p class="n">あなたの答え：${x.p?q[x.p+1]:"未回答"}</p><p class="y">正解：${q[2]}</p><p style="margin-top:8px">${rich(q[6])}</p></div>`}).join(""),nx=e.g-1;
+ const rv=e.q.map((x,i)=>{if(x.p===1)return"";const q=xq(e.g,x);return `<div class="rv"><p class="sub s">${i+1}問目　${F[q[0]]}</p><h3>${rich(q[1])}</h3><p class="n">あなたの答え：${x.p?q[x.p+1]:"未回答"}</p><p class="y">正解：${q[2]}</p><div style="margin-top:8px">${rich(q[6])}</div></div>`}).join(""),nx=e.g-1;
  $("rb").innerHTML=`<p class="sub">${e.g}級の結果${late?"（時間切れ）":""}</p><h1>${pass?"合格":"不合格"}</h1><div class="big"><div><div class="num">${ok}<span style="font-size:24px">/20問</span></div><span class="sub">合格は${G[2]}問以上${nb?"・自己最高":""}</span></div></div>${by}<p style="margin-top:18px">${pass?(nx?`次は${nx}級に挑戦できます。`:"全ての級の頂点です。本番の試験でも、分野ごとの得点に気を付けてください。"):`あと${G[2]-ok}問でした。下の解説を読んでから、もう一度受けてみてください。`}${e.g>3&&ok<20?"まちがえた単語は、明日の「基礎」でも出ます。":""}</p><div class="act">${pass&&nx?`<button class="go" id="r1">${nx}級を受ける</button>`:`<button class="go" id="r1">${e.g}級をもう一度受ける</button>`}<button class="alt" id="r2">級の一覧へ</button></div>${rv?`<h2 style="font-size:22px;margin-bottom:12px">まちがえた問題</h2>${rv}`:""}`;
  const g=pass&&nx?nx:e.g;$("r1").onclick=()=>{E=makeE(g);saveE();show("exam-v");ask()};$("r2").onclick=()=>show("test")}
 $("xq").onclick=()=>{saveE();show("test")};setInterval(tock,500);
