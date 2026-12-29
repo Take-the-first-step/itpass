@@ -18,11 +18,13 @@ ol,ul{padding-left:1.5em}li{margin-block:4px}
 table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid #cfdbe6}thead th{border-top:0;font-size:14px}th{white-space:nowrap}
 .note{background:#fff3cf;padding:12px 16px;border-radius:8px;margin-top:16px}
 dt{font-weight:700;margin-top:18px}.go{display:inline-block;background:#26364f;color:#fff;text-decoration:none;font-weight:700;border-radius:30px;padding:11px 26px;margin-top:12px}
+.st{list-style:none;padding:0;margin:16px 0 6px;max-width:640px}.st li{display:grid;grid-template-columns:5.2em 3.6em minmax(0,1fr) auto;gap:10px;align-items:center;margin-block:7px}.st i{display:block;height:20px;border-radius:4px;background:#8ecbfb;min-width:6px}.st small{color:#46586f}
 small{font-size:14px}:focus-visible{outline:3px solid #f2603d;outline-offset:3px}
-@media print{body{font-size:10.5pt;line-height:1.6}nav,.go{display:none}header{background:none;border-bottom:2pt solid #26364f}header .w{padding-block:0 10pt}header img{width:70px;height:70px}section{padding-block:12pt}h2,h3,dt{break-after:avoid}tr,img,dd,.note{break-inside:avoid}.two{grid-template-columns:minmax(0,1fr) 130px}.two img{max-width:130px}.w{padding:0}a{color:inherit}}
+@media(max-width:480px){.st li{grid-template-columns:4.2em 3.3em minmax(0,1fr) auto;gap:8px}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:10.5pt;line-height:1.6}nav,.go{display:none}header{background:none;border-bottom:2pt solid #26364f}header .w{padding-block:0 10pt}header img{width:70px;height:70px}section{padding-block:12pt}h2,h3,dt{break-after:avoid}tr,img,dd,.note{break-inside:avoid}.two{grid-template-columns:minmax(0,1fr) 130px}.two img{max-width:130px}.w{padding:0}a{color:inherit}}
 </style></head><body>
 <header><div class="w"><img src="app-192.png" alt=""><div><h1>step up! Iパスの使い方</h1><p>新しいITパスポート試験に向けて、1日10分で学ぶアプリです。無料で、会員登録はいりません。</p><a class="go" href="./">アプリを開く</a></div></div></header>
-<nav aria-label="目次"><div class="w"><a href="#start">始め方</a><a href="#study">毎日の学習</a><a href="#test">テスト</a><a href="#words">単語帳</a><a href="#log">記録</a><a href="#faq">困ったとき</a></div></nav>
+<nav aria-label="目次"><div class="w"><a href="#start">始め方</a><a href="#study">毎日の学習</a><a href="#method">学習のしくみ</a><a href="#test">テスト</a><a href="#words">単語帳</a><a href="#log">記録</a><a href="#system">アプリのしくみ</a><a href="#faq">困ったとき</a></div></nav>
 <main>
 <section id="start"><div class="w"><h2>始め方</h2>
 <p>スマホかパソコンのブラウザで、次のURLを開くだけで使えます。</p><p><a href="./">https://take-the-first-step.github.io/itpass/</a></p>
@@ -35,7 +37,7 @@ small{font-size:14px}:focus-visible{outline:3px solid #f2603d;outline-offset:3px
 <table><thead><tr><th>熟練度</th><th>内容</th><th>1日分</th></tr></thead><tbody>
 <tr><th>初歩</th><td>単語とその意味を覚える</td><td>30語</td></tr><tr><th>基礎</th><td>単語の意味を4択で答える</td><td>25問</td></tr><tr><th>本番レベル</th><td>試験と同じ四択形式の問題を解く</td><td>8問</td></tr></tbody></table>
 <h3>おすすめの進め方</h3><ol><li>「初歩」で単語を覚える</li><li>数日続けたら「基礎」で覚えたかを確かめる</li><li>慣れてきたら「本番レベル」を解く</li></ol>
-<p>途中でやめたいときは「中断」を押します。その日のうちなら、続きから始められます。</p></div><img src="howto-level.jpg" width="540" height="960" alt="熟練度を選ぶ画面。初歩、基礎、本番レベルが並ぶ" loading="lazy"></div></div></section>
+<p>途中でやめたいときは「中断」を押します。その日のうちなら、続きから始められます。1日分を終えたあとは、「もう1回分」を解くこともできます。</p></div><img src="howto-level.jpg" width="540" height="960" alt="熟練度を選ぶ画面。初歩、基礎、本番レベルが並ぶ" loading="lazy"></div></div></section>
 
 <section><div class="w"><h2>初歩のカード</h2><div class="two"><div>
 <p>初めての単語は、意味も一緒に出ます。略語には、もとの英語と単語ごとの意味も付いています。</p>
@@ -44,21 +46,47 @@ small{font-size:14px}:focus-visible{outline:3px solid #f2603d;outline-offset:3px
 
 <section><div class="w"><h2>基礎と本番レベルの解き方</h2><div class="two"><div>
 <p>答えを選ぶと、すぐに正解と解説が出ます。解説には、ほかの選択肢がなぜ違うのか、何の説明なのかも書いてあります。</p>
-<h3>復習は自動で出ます</h3><p>正解するたびに、次に出るまでの間隔が延びます。</p>
-<table><tbody><tr><th>正解したとき</th><td>1日後 → 3日後 → 7日後 → 14日後 → 30日後</td></tr><tr><th>まちがえたとき</th><td>その日のうちと、次の日にもう一度</td></tr></tbody></table>
-<p style="margin-top:12px">自分で復習の予定を立てる必要はありません。毎日、1日分を進めるだけで大丈夫です。</p></div><img src="howto-answer.jpg" width="540" height="960" alt="本番レベルの問題に答えたあとの画面。選んだ答えと正解が色で示される" loading="lazy"></div></div></section>
+<h3>復習は自動で出ます</h3><p>忘れたころに同じ問題がもう一度出るので、自分で復習の予定を立てる必要はありません。毎日、1日分を進めるだけで大丈夫です。くわしくは<a href="#method">学習のしくみ</a>をご覧ください。</p></div><img src="howto-answer.jpg" width="540" height="960" alt="本番レベルの問題に答えたあとの画面。選んだ答えと正解が色で示される" loading="lazy"></div></div></section>
+
+<section id="method"><div class="w"><h2>学習のしくみ：間隔反復</h2>
+<p>このアプリは、<b>間隔反復</b>という方法で復習を出します。同じ問題を一度に何度も解くのではなく、少しずつ間をあけて、くり返し思い出す学習法です。人は覚えたことを時間とともに忘れますが、忘れかけたころに思い出すと記憶に残りやすくなります。</p>
+<h3>正解するたびに、間隔が延びる</h3><p>1月1日に初めて正解し、その後も復習の日に正解し続けると、次のように出ます。</p>
+<ol class="st" aria-label="正解した回数と、次に出るまでの日数"><li><b>1回目</b><span>1日後</span><span><i style="width:3%"></i></span><small>1月2日</small></li><li><b>2回目</b><span>3日後</span><span><i style="width:10%"></i></span><small>1月5日</small></li><li><b>3回目</b><span>7日後</span><span><i style="width:23%"></i></span><small>1月12日</small></li><li><b>4回目</b><span>14日後</span><span><i style="width:47%"></i></span><small>1月26日</small></li><li><b>5回目</b><span>30日後</span><span><i style="width:100%"></i></span><small>2月25日</small></li></ol>
+<p>5回目より後は、30日ごとに出ます。よく覚えている問題は出る回数が減り、その分の時間を苦手な問題と新しい問題に使えます。</p>
+<h3>まちがえると、最初に戻る</h3><p>まちがえた問題は、同じ回の4問あとにもう一度出ます。さらに、それまで何回正解していても、次の日から復習をやり直します。</p>
+<p>同じ回の2度目に正解しても、間隔は延びません。直前に答えを見たために解けただけかもしれないからです。次の日に正解して、初めて次の段階に進みます。</p>
+<h3>1日分の選び方</h3><ol><li>復習の日が来た問題を最優先で選びます。前にまちがえた問題が先で、次は予定より遅れている問題です。</li><li>残りは、まだ解いていない新しい問題にします。復習が多い日でも、1日分の約1割は新しい問題です。</li><li>新しい問題がなくなったら、覚え方の浅い問題から出します。</li></ol>
+<p>選び切れなかった復習は、次の日以降に出ます。そのため、間隔が長い復習は、予定より数日遅れることがあります。「初歩」「基礎」「本番レベル」の復習は、それぞれ別に数えます。</p>
+<h3>新しい問題の順番</h3><p>単語は、26テーマの基本の8語ずつを先に出し、そのあと細かい用語に進みます。ビジネス、テクノロジ、セキュリティ・倫理の3分野は、本番の出題数（45問・25問・30問）に近い割合で混ぜています。</p>
+<h3>どのくらい進むか</h3><p>正解率を85%として、「初歩」を毎日続けた場合の試算です。復習を優先するので、新しい単語はだんだんゆっくり増えます。</p>
+<table><thead><tr><th></th><th>1か月</th><th>2か月</th><th>3か月</th></tr></thead><tbody><tr><th>1日1回分</th><td>約180語</td><td>約270語</td><td>約360語</td></tr><tr><th>1日2回分</th><td>約350語</td><td>約540語</td><td>約720語</td></tr></tbody></table>
+<p style="margin-top:12px">基本の208語は、1日1回分でも40日ほどで一通り出ます。試験までに多くの単語を見たいときは、「もう1回分」を足すか、「単語帳」を読んでください。</p>
+<h3>もとになった研究</h3><ul><li>10種類の勉強法を比べた論文では、「自分でテストすること」と「間隔をあけて学ぶこと」の2つが、最も役立つ方法と評価されています。<br><small><a href="https://pubmed.ncbi.nlm.nih.gov/26173288/">Dunlosky ほか（2013）</a></small></li><li>間隔をあけて学ぶ効果については、317の実験をまとめて分析した研究があります。<br><small><a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Cepeda ほか（2006）</a></small></li></ul>
+<p class="note">「1日・3日・7日・14日・30日」という間隔は、このアプリで決めたものです。このアプリを使った場合の効果は、まだ調べていません。</p></div></section>
 
 <section id="test"><div class="w"><h2>テスト</h2><div class="two"><div>
 <p>5級から1級まであり、上がるほど難しくなります。どの級も20問で、好きな級から受けられます。</p>
 <table><thead><tr><th>級</th><th>内容</th><th>時間</th><th>合格</th></tr></thead><tbody>
 <tr><th>5級</th><td>基本の用語の意味を選ぶ</td><td>8分</td><td>14問</td></tr><tr><th>4級</th><td>説明に合う用語を選ぶ</td><td>10分</td><td>14問</td></tr><tr><th>3級</th><td>身近な場面に当てはめる</td><td>20分</td><td>14問</td></tr><tr><th>2級</th><td>計算や組合せを解く</td><td>30分</td><td>15問</td></tr><tr><th>1級</th><td>複雑な事例と計算を解く</td><td>40分</td><td>16問</td></tr></tbody></table>
 <ul style="margin-top:14px"><li>途中で正解は出ません。前の問題に戻って、答えを変えられます。</li><li>「提出する」は、まちがえて押してもいいように、2回押すと提出されます。</li><li>最後に、合格か不合格か、分野ごとの正解数、まちがえた問題の解説が出ます。</li></ul>
+<h3>問題の選び方</h3><p>20問の内訳は、ビジネス9問、テクノロジ5問、セキュリティ・倫理6問です。同じ級をもう一度受けるときは、まだ出ていない問題を優先します。5級と4級でまちがえた単語は、次の日の「基礎」にも出ます。</p>
 <p class="note">「中断」しても、時間は止まりません。時間切れになると、そこまでの答えで採点します。</p></div><img src="howto-test.jpg" width="540" height="960" alt="テストの級を選ぶ画面。合格した級と最高点が表示される" loading="lazy"></div></div></section>
 
 <section id="words"><div class="w"><h2>単語帳</h2><p>26テーマ、1,179語の意味をいつでも読めます。</p><ul><li><b>探す：</b>上の欄に「RAG」や「暗号」などと入れます。略語のもとの英語でも探せます。</li><li><b>テーマごとに読む：</b>テーマの名前を押すと、単語と要点が開きます。</li><li><b>練習する：</b>テーマのいちばん下のボタンから、その範囲だけの4択を20問解けます。</li></ul></div></section>
 
 <section id="log"><div class="w"><h2>記録</h2><div class="two"><div>
 <ul><li><b>連続、答えた数、正解率：</b>これまでの成績です。「初歩」のカードは、答えた数と正解率に入りません。</li><li><b>この5週間：</b>1日分を終えた日に色が付きます。</li><li><b>受験予定日：</b>入れておくと、「学習」の画面に残りの日数が出ます。</li><li><b>まだ苦手な問題：</b>まちがえた問題を、まとめて練習できます。</li></ul></div><img src="howto-log.jpg" width="540" height="960" alt="記録の画面。連続日数、答えた数、正解率、カレンダー" loading="lazy"></div></div></section>
+
+<section id="system"><div class="w"><h2>アプリのしくみ</h2>
+<p>ブラウザの中だけで動くWebアプリです。問題を選ぶことも、採点も、記録も、すべて使っている端末の中で行います。</p>
+<table><tbody>
+<tr><th>作り方</th><td>HTML、CSS、JavaScript。外部の部品（ライブラリ）は使わずに作っています。</td></tr>
+<tr><th>記録の保存</th><td>ブラウザの保存場所（localStorage）に、問題ごとの段階、次に出す日、正解と不正解の回数を保存します。</td></tr>
+<tr><th>オフライン</th><td>一度開くと、アプリの本体が端末に保存されます（Service Worker）。通信できるときは、開くたびに最新版を確認します。</td></tr>
+<tr><th>公開の場所</th><td>GitHub Pages。<a href="https://github.com/Take-the-first-step/itpass">プログラムと問題のデータ</a>も公開しています。</td></tr>
+<tr><th>利用回数</th><td>GoatCounterで集計します。点数や解答の内容は送りません。</td></tr></tbody></table>
+<h3>収録している内容</h3><table><tbody><tr><th>単語</th><td>1,179語（26テーマ）。うち273語に、もとの英語と意味を付けています。</td></tr><tr><th>本番レベル</th><td>130問</td></tr><tr><th>テスト</th><td>3級〜1級の専用問題が90問。5級と4級は、単語から毎回つくります。</td></tr></tbody></table>
+<h3>選択肢のつくり方</h3><p>「基礎」の誤答は、同じテーマの別の用語から選びます。意味が近く、正解が2つあるように見える用語の組は266組登録してあり、同じ問題には出ません。選択肢の順番は毎回変わります。</p></div></section>
 
 <section id="faq"><div class="w"><h2>困ったとき</h2><dl>
 <dt>学習記録が消えてしまった</dt><dd>記録はブラウザの中に保存しています。ブラウザのサイトデータを消したり、別のブラウザやシークレットモードで開いたりすると、前の記録は出ません。消えた記録は元に戻せません。</dd>

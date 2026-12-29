@@ -1939,9 +1939,11 @@ D=okSes(load(K+"-s2"));const isDay=s=>s&&D[s.lv]===s;
 async function push(){if(!doc||!ready)return;if(busy){again=true;return}busy=true;try{await doc.set(clean(S));st="記録はアカウントに保存され、ほかの端末でも続きから使えます。"}catch(e){st="アカウントへの保存に失敗しました。この端末には残っています。"}busy=false;$("sync").textContent=st;if(again){again=false;push()}}
 let pt;const save=()=>{put(K,S);put(K+"-s2",D);clearTimeout(pt);pt=setTimeout(push,1500)};
 const today=()=>{const k=isDay(A)?A.day:ds();return S.d[k]||(S.d[k]=[0,0,0,0,0])};
-const due=v=>Object.keys(S.q).filter(k=>Q[k].v===v&&S.q[k][1]<=ds()).sort((a,b)=>S.q[a][0]-S.q[b][0]||(S.q[a][1]<S.q[b][1]?-1:1));
-function pick(v){ // 復習を6割まで、残りは新しいもの。足りなければ定着の浅い順に足す
- const N=LV[v][2],d=due(v),nw=POOL[v].filter(k=>!S.q[k]),q=d.slice(0,Math.max(Math.floor(N*.6),N-nw.length));q.push(...nw.slice(0,N-q.length));
+// 復習の日が来た問題。まちがえた直後のもの（段階0）を先に、次に「間隔に対してどれだけ遅れたか」の大きい順
+const lag=k=>((pd(ds())-pd(S.q[k][1]))/864e5+1)/IV[Math.max(0,S.q[k][0]-1)];
+const due=v=>Object.keys(S.q).filter(k=>Q[k].v===v&&S.q[k][1]<=ds()).sort((a,b)=>(S.q[a][0]>0)-(S.q[b][0]>0)||lag(b)-lag(a));
+function pick(v){ // 復習を優先（最大9割）し、残りは新しいもの。足りなければ定着の浅い順に足す
+ const N=LV[v][2],d=due(v),nw=POOL[v].filter(k=>!S.q[k]),q=d.slice(0,Math.max(Math.floor(N*.9),N-nw.length));q.push(...nw.slice(0,N-q.length));
  if(q.length<N){const u=new Set(q);q.push(...POOL[v].filter(k=>!u.has(k)).sort((a,b)=>S.q[a][0]-S.q[b][0]||S.q[a][2]-S.q[b][2]).slice(0,N-q.length))}return q}
 const mk=(q,day,lv)=>({day,lv,q,i:0,sec:0,n:0,ok:0,miss:[],cur:null});
 function start(v){if(!D[v])D[v]=mk(pick(v),ds(),v);A=D[v];save();show("play");step()}
